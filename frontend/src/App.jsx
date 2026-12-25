@@ -129,6 +129,7 @@ export default function App() {
       <div className="ambient-glow glow-purple" aria-hidden="true" />
       <div className="ambient-glow glow-blue" aria-hidden="true" />
       <div className="ambient-glow glow-red" aria-hidden="true" />
+      <div className="cosmic-grid" aria-hidden="true" />
 
       <Navbar
         activePage={activePage}

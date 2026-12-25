@@ -9,6 +9,8 @@ import {
   ArrowRight,
   AlertTriangle,
   Zap,
+  CircleCheck,
+  Gauge,
 } from 'lucide-react'
 import { HistoryPanel } from '../components/HistoryPanel'
 
@@ -53,15 +55,15 @@ export function HomePage({ onNavigate, history, onSelectHistory }) {
           <Zap size={14} />
           <span>Real-Time NLP &amp; Lexical Threat Detection</span>
         </div>
-        <h1 className="hero-title">
+        <h1 className="hero-title reveal-item">
           Detect Scam Messages Before They <span className="gradient-text">Strike</span>
         </h1>
-        <p className="hero-subtitle">
+        <p className="hero-subtitle reveal-item">
           <strong>ScamShield AI</strong> analyzes SMS, WhatsApp messages, phishing texts, OTP
           scams, fake prize alerts, job scams, and suspicious URLs directly through our FastAPI
           machine learning backend.
         </p>
-        <div className="hero-actions">
+        <div className="hero-actions reveal-item">
           <button
             type="button"
             className="btn btn-primary btn-lg"
@@ -80,12 +82,21 @@ export function HomePage({ onNavigate, history, onSelectHistory }) {
             <span>How It Works</span>
           </button>
         </div>
+        <div className="hero-proof reveal-item" aria-label="ScamShield capabilities">
+          <span><CircleCheck size={15} /> Explainable verdicts</span>
+          <span><Lock size={15} /> Privacy-first checks</span>
+          <span><Gauge size={15} /> Instant local analysis</span>
+        </div>
       </section>
 
       {/* Feature cards */}
       <section className="features-grid" aria-label="Core capabilities">
-        {FEATURES.map(({ icon: Icon, title, description, accent }) => (
-          <div key={title} className="card feature-card">
+        {FEATURES.map(({ icon: Icon, title, description, accent }, index) => (
+          <div
+            key={title}
+            className="card feature-card reveal-card"
+            style={{ '--card-delay': `${index * 90}ms` }}
+          >
             <div className={`feature-icon icon-${accent}`}>
               <Icon size={22} />
             </div>

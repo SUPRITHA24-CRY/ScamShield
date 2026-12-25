@@ -19,6 +19,11 @@ export function Shield3D() {
       <div className="stage3d" ref={ref}>
         <div className="ring3d" />
         <div className="ring3d ring-b" />
+        <div className="ring3d ring-c" />
+        <div className="shield-core" />
+        {Array.from({ length: 10 }, (_, i) => (
+          <span key={i} className="data-particle" style={{ '--particle': i }} />
+        ))}
         {[0, 1, 2, 3, 4, 5].map((i) => (
           <div key={i} className="shield-layer" style={{ transform: `translateZ(${i * 5 - 15}px)` }} />
         ))}
