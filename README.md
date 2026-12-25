@@ -88,6 +88,7 @@ scamshield-ai/
 
 ### Dataset
 - **Source:** [UCI SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/sms+spam+collection)
+- **Attribution:** Almeida, T. & Hidalgo, J. (2011). *SMS Spam Collection* [Dataset]. UCI Machine Learning Repository. [DOI: 10.24432/C5CC84](https://doi.org/10.24432/C5CC84). Licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 - **Raw rows:** `5,574` (`0` nulls)
 - **Leakage prevention:** `414` exact duplicate messages and `2` empty cleaned rows were removed **before** splitting.
 - **Final usable rows:** `5,158` (`Safe`: `4,516` / `87.55%`, `Scam`: `642` / `12.45%`)
