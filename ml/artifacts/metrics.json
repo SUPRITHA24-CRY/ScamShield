@@ -1,0 +1,125 @@
+{
+  "best_model": "Linear SVM (Calibrated)",
+  "selection_criterion": "Highest 5-fold Stratified CV F1-score on training set",
+  "dataset": {
+    "sources": {
+      "uci_sms": 5158,
+      "modern_curated": 266
+    },
+    "total_deduplicated_rows": 5424,
+    "train_rows": 4339,
+    "test_rows": 1085,
+    "uci_test_rows": 1028
+  },
+  "models": {
+    "Logistic Regression": {
+      "cv_f1_mean": 0.9353,
+      "cv_f1_std": 0.018,
+      "accuracy": 0.9917,
+      "precision": 0.9702,
+      "recall": 0.976,
+      "f1_score": 0.9731,
+      "roc_auc": 0.9939,
+      "uci_only_accuracy": 0.9942,
+      "uci_only_f1": 0.9752,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            913,
+            5
+          ],
+          [
+            4,
+            163
+          ]
+        ],
+        "tn": 913,
+        "fp": 5,
+        "fn": 4,
+        "tp": 163
+      }
+    },
+    "Multinomial Naive Bayes": {
+      "cv_f1_mean": 0.9315,
+      "cv_f1_std": 0.0136,
+      "accuracy": 0.9843,
+      "precision": 0.936,
+      "recall": 0.9641,
+      "f1_score": 0.9499,
+      "roc_auc": 0.9918,
+      "uci_only_accuracy": 0.9903,
+      "uci_only_f1": 0.9587,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            907,
+            11
+          ],
+          [
+            6,
+            161
+          ]
+        ],
+        "tn": 907,
+        "fp": 11,
+        "fn": 6,
+        "tp": 161
+      }
+    },
+    "Linear SVM (Calibrated)": {
+      "cv_f1_mean": 0.9436,
+      "cv_f1_std": 0.0135,
+      "accuracy": 0.9926,
+      "precision": 0.9818,
+      "recall": 0.9701,
+      "f1_score": 0.9759,
+      "roc_auc": 0.9938,
+      "uci_only_accuracy": 0.9942,
+      "uci_only_f1": 0.975,
+      "confusion_matrix": {
+        "matrix": [
+          [
+            915,
+            3
+          ],
+          [
+            5,
+            162
+          ]
+        ],
+        "tn": 915,
+        "fp": 3,
+        "fn": 5,
+        "tp": 162
+      }
+    }
+  },
+  "category_classifier": {
+    "cv_macro_f1_mean": 0.886,
+    "cv_macro_f1_std": 0.0712,
+    "accuracy": 0.8125,
+    "macro_f1": 0.8052,
+    "train_rows": 144,
+    "test_rows": 48,
+    "classes": [
+      "Banking fraud",
+      "Delivery scams",
+      "Investment scams",
+      "Job scams",
+      "Lottery scams",
+      "OTP theft",
+      "Phishing",
+      "UPI fraud"
+    ],
+    "per_class_f1": {
+      "Banking fraud": 0.4615,
+      "Delivery scams": 0.9231,
+      "Investment scams": 0.8571,
+      "Job scams": 0.8,
+      "Lottery scams": 1.0,
+      "OTP theft": 1.0,
+      "Phishing": 0.4,
+      "UPI fraud": 1.0
+    }
+  }
+}
