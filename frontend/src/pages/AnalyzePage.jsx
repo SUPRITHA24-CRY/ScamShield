@@ -51,6 +51,8 @@ const EXAMPLE_URLS = [
   'https://github.com/features',
 ]
 
+const MAX_MESSAGE_LENGTH = 5000
+
 export function AnalyzePage({ onNewScan, restoredResult }) {
   const [mode, setMode] = useState(restoredResult?.type || 'message')
   const [message, setMessage] = useState('')
@@ -60,6 +62,34 @@ export function AnalyzePage({ onNewScan, restoredResult }) {
   const [error, setError] = useState('')
   const [result, setResult] = useState(restoredResult || null)
   const [lastInput, setLastInput] = useState(restoredResult?.preview || '')
+
+  const handleMessagePaste = (event) => {
+    const clipboardData = event.clipboardData
+    if (!clipboardData) return
+
+    const pastedText =
+      clipboardData.getData('text/plain') || clipboardData.getData('text')
+    if (!pastedText) return
+
+    event.preventDefault()
+
+    const input = event.currentTarget
+    const start = input.selectionStart
+    const end = input.selectionEnd
+    const availableLength = Math.max(
+      0,
+      MAX_MESSAGE_LENGTH - (input.value.length - (end - start))
+    )
+    const insertedText = pastedText.slice(0, availableLength)
+    const nextMessage =
+      input.value.slice(0, start) + insertedText + input.value.slice(end)
+    const cursorPosition = start + insertedText.length
+
+    setMessage(nextMessage)
+    requestAnimationFrame(() => {
+      if (input.isConnected) input.setSelectionRange(cursorPosition, cursorPosition)
+    })
+  }
 
   const handleAnalyze = async (e) => {
     e.preventDefault()
@@ -184,10 +214,11 @@ export function AnalyzePage({ onNewScan, restoredResult }) {
               id="message-input"
               className="message-textarea"
               rows={6}
-              maxLength={5000}
+              maxLength={MAX_MESSAGE_LENGTH}
               placeholder="Paste the SMS, WhatsApp message, OTP alert, prize notification, or job offer here…"
               value={message}
               onChange={(e) => setMessage(e.target.value)}
+              onPaste={handleMessagePaste}
             />
 
             <div className="examples-row">
