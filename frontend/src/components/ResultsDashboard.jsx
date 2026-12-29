@@ -200,6 +200,10 @@ export function ResultsDashboard({ result, originalInput, mode = 'message' }) {
     window.speechSynthesis.speak(utter)
   }
 
+  const category = result.primary_category || 'None detected'
+  const secondaryCats = result.secondary_categories || []
+  const lang = result.detected_language
+
   const familyShareText = `${copyPack.sharePrefix} ${result.classification} (Risk: ${result.risk_score}/100)${
     category && category !== 'None detected' ? ` • ${category}` : ''
   }.\n\n"${(originalInput || '').replace(/\b\d{6}\b/g, '[OTP]').slice(0, 180)}"`
@@ -212,10 +216,6 @@ export function ResultsDashboard({ result, originalInput, mode = 'message' }) {
       : result.model_confidence !== null && result.model_confidence !== undefined
       ? `${(Number(result.model_confidence) * 100).toFixed(1)}%`
       : 'N/A'
-
-  const category = result.primary_category || 'None detected'
-  const secondaryCats = result.secondary_categories || []
-  const lang = result.detected_language
 
   const handleFeedback = async (helpful, correctionOverride) => {
     const predictedIsScam =

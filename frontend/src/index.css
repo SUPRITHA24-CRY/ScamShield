@@ -2221,3 +2221,434 @@ code {
 .simple-helpline-btn:hover {
   background: rgba(239, 68, 68, 0.16);
 }
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   CYBERPUNK / SOC COMMAND CENTER REDESIGN OVERRIDE
+   Neon Cyan + Emerald on Deep Obsidian • Angular Borders • Monospace Telemetry
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --bg-base: #03070b;
+  --bg-surface: rgba(7, 15, 22, 0.92);
+  --bg-surface-solid: #070f16;
+  --bg-elevated: rgba(11, 24, 34, 0.94);
+
+  --border-subtle: rgba(0, 229, 255, 0.16);
+  --border-hover: rgba(0, 229, 255, 0.55);
+
+  --text-primary: #e6f7ff;
+  --text-secondary: #8aa5b8;
+  --text-muted: #527084;
+
+  /* Map accent tokens to neon cyan & emerald */
+  --purple: #00e5ff;
+  --purple-soft: rgba(0, 229, 255, 0.12);
+  --blue: #00f59b;
+  --blue-soft: rgba(0, 245, 155, 0.12);
+  --danger: #ff3366;
+  --danger-soft: rgba(255, 51, 102, 0.14);
+  --warning: #ffb020;
+  --warning-soft: rgba(255, 176, 32, 0.14);
+  --safe: #00f59b;
+  --safe-soft: rgba(0, 245, 155, 0.13);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-card: 0 0 0 1px rgba(0, 229, 255, 0.08), 0 16px 40px rgba(0, 0, 0, 0.62);
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tactical obsidian canvas with subtle radar grid & CRT scanlines */
+html,
+body {
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% -5%, rgba(0, 229, 255, 0.1), transparent 60%),
+    radial-gradient(ellipse 60% 45% at 88% 12%, rgba(0, 245, 155, 0.08), transparent 60%),
+    repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+}
+
+.ambient-glow {
+  opacity: 0.18;
+  filter: blur(130px);
+}
+
+.glow-purple {
+  background: #00e5ff;
+}
+
+.glow-blue {
+  background: #00f59b;
+}
+
+.glow-red {
+  background: #ff3366;
+  opacity: 0.08;
+}
+
+.cosmic-grid {
+  opacity: 0.22;
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.11) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+code {
+  background: rgba(0, 229, 255, 0.1);
+  color: #67f0ff;
+  border: 1px solid rgba(0, 229, 255, 0.22);
+  border-radius: 3px;
+}
+
+/* Sharp SOC Top Bar */
+.navbar {
+  background: rgba(3, 7, 11, 0.92);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.24);
+  box-shadow: 0 4px 28px rgba(0, 0, 0, 0.55);
+}
+
+.brand-icon {
+  border-radius: 4px !important;
+  background: linear-gradient(135deg, rgba(0, 229, 255, 0.22), rgba(0, 245, 155, 0.2)) !important;
+  border: 1px solid rgba(0, 229, 255, 0.55) !important;
+  color: #00e5ff !important;
+  box-shadow: 0 0 18px rgba(0, 229, 255, 0.22);
+}
+
+.brand-text {
+  font-family: var(--font-sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.brand-accent {
+  color: #00f59b !important;
+  background: none !important;
+  -webkit-text-fill-color: #00f59b !important;
+  font-family: var(--font-mono);
+}
+
+.nav-link {
+  border-radius: 4px !important;
+  font-family: var(--font-mono);
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border: 1px solid transparent;
+}
+
+.nav-link:hover {
+  border-color: rgba(0, 229, 255, 0.28);
+  background: rgba(0, 229, 255, 0.07) !important;
+  color: #e6f7ff !important;
+}
+
+.nav-link.active {
+  background: rgba(0, 229, 255, 0.14) !important;
+  border-color: rgba(0, 229, 255, 0.6) !important;
+  color: #00e5ff !important;
+  box-shadow: inset 0 0 14px rgba(0, 229, 255, 0.14);
+}
+
+.nav-badge {
+  background: #00f59b !important;
+  color: #02120c !important;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  border-radius: 2px !important;
+}
+
+.status-dot-pill {
+  border-radius: 3px !important;
+  font-family: var(--font-mono);
+  font-size: 0.72rem !important;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border-width: 1px !important;
+}
+
+.status-dot-pill.online {
+  background: rgba(0, 245, 155, 0.1) !important;
+  border-color: rgba(0, 245, 155, 0.5) !important;
+  color: #00f59b !important;
+}
+
+.status-dot-pill.online .status-dot {
+  background: #00f59b !important;
+  box-shadow: 0 0 10px #00f59b;
+}
+
+/* Tactical Command Center Cards */
+.card {
+  position: relative;
+  border-radius: 6px !important;
+  border: 1px solid rgba(0, 229, 255, 0.18) !important;
+  background: linear-gradient(180deg, rgba(8, 17, 26, 0.94), rgba(5, 11, 17, 0.96)) !important;
+  box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55) !important;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.card:hover {
+  border-color: rgba(0, 229, 255, 0.34) !important;
+}
+
+/* Subtle top accent rule on key panels */
+.scanner-form,
+.verdict-banner,
+.reality-check-card,
+.action-guide-card {
+  border-top: 2px solid rgba(0, 229, 255, 0.55) !important;
+}
+
+.verdict-danger,
+.reality-check-card {
+  border-top-color: #ff3366 !important;
+  border-color: rgba(255, 51, 102, 0.42) !important;
+  box-shadow: 0 0 28px rgba(255, 51, 102, 0.12), 0 12px 32px rgba(0, 0, 0, 0.6) !important;
+}
+
+.verdict-warning {
+  border-top-color: #ffb020 !important;
+  border-color: rgba(255, 176, 32, 0.4) !important;
+}
+
+.verdict-safe {
+  border-top-color: #00f59b !important;
+  border-color: rgba(0, 245, 155, 0.38) !important;
+}
+
+/* Sharp Typography Hierarchy */
+.page-heading h1,
+.hero-title {
+  letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+.gradient-text {
+  background: linear-gradient(90deg, #00e5ff 0%, #00f59b 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+}
+
+.eyebrow,
+.metric-label,
+.form-label,
+.examples-label,
+.muted-label,
+.upi-detail-label {
+  font-family: var(--font-mono) !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  font-size: 0.72rem !important;
+  color: #5bc7dc !important;
+}
+
+/* Tactical Buttons */
+.btn {
+  border-radius: 4px !important;
+  font-family: var(--font-mono);
+  font-size: 0.8rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  transition: transform 0.14s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #00e5ff 0%, #00f59b 100%) !important;
+  color: #021014 !important;
+  font-weight: 700 !important;
+  border: 1px solid #00f59b !important;
+  box-shadow: 0 0 20px rgba(0, 229, 255, 0.28) !important;
+}
+
+.btn-primary:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 0 28px rgba(0, 245, 155, 0.45) !important;
+}
+
+.btn-secondary {
+  background: rgba(0, 229, 255, 0.06) !important;
+  border: 1px solid rgba(0, 229, 255, 0.28) !important;
+  color: #d6f4ff !important;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  border-color: #00e5ff !important;
+  background: rgba(0, 229, 255, 0.14) !important;
+}
+
+/* Mode Tabs — Sharp Console Switcher */
+.mode-tabs {
+  border-radius: 6px !important;
+  border: 1px solid rgba(0, 229, 255, 0.24) !important;
+  background: rgba(4, 10, 16, 0.95) !important;
+  padding: 0.28rem !important;
+}
+
+.mode-tab {
+  border-radius: 4px !important;
+  font-family: var(--font-mono);
+  font-size: 0.78rem !important;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.mode-tab.active {
+  background: rgba(0, 229, 255, 0.16) !important;
+  border: 1px solid rgba(0, 229, 255, 0.65) !important;
+  color: #00e5ff !important;
+  box-shadow: inset 0 0 12px rgba(0, 229, 255, 0.18);
+}
+
+/* Inputs, Textareas & Selects */
+.message-textarea,
+.url-text-input,
+.source-select {
+  border-radius: 4px !important;
+  background: #02060a !important;
+  border: 1px solid rgba(0, 229, 255, 0.24) !important;
+  color: #e6f7ff !important;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
+}
+
+.message-textarea:focus,
+.url-text-input:focus,
+.source-select:focus {
+  border-color: #00e5ff !important;
+  box-shadow: 0 0 0 2px rgba(0, 229, 255, 0.18) !important;
+  outline: none;
+}
+
+/* Example Chips, Badges, Keyword Tags & Pills */
+.example-chip,
+.kw-chip,
+.meta-badge,
+.risk-level-pill {
+  border-radius: 3px !important;
+  font-family: var(--font-mono) !important;
+  letter-spacing: 0.03em;
+}
+
+.example-chip {
+  font-size: 0.73rem !important;
+  border-color: rgba(0, 229, 255, 0.25) !important;
+  background: rgba(0, 229, 255, 0.05) !important;
+  color: #b7eaf5 !important;
+}
+
+.example-chip:hover {
+  border-color: #00f59b !important;
+  background: rgba(0, 245, 155, 0.14) !important;
+  color: #00f59b !important;
+}
+
+.kw-chip {
+  background: rgba(255, 51, 102, 0.14) !important;
+  border: 1px solid rgba(255, 51, 102, 0.45) !important;
+  color: #ff85a3 !important;
+}
+
+.pill-danger {
+  background: rgba(255, 51, 102, 0.18) !important;
+  border: 1px solid rgba(255, 51, 102, 0.55) !important;
+  color: #ff6b90 !important;
+}
+
+.pill-warning {
+  background: rgba(255, 176, 32, 0.16) !important;
+  border: 1px solid rgba(255, 176, 32, 0.55) !important;
+  color: #ffc55c !important;
+}
+
+.pill-safe {
+  background: rgba(0, 245, 155, 0.14) !important;
+  border: 1px solid rgba(0, 245, 155, 0.5) !important;
+  color: #00f59b !important;
+}
+
+/* OCR & QR Tactical Dropzones */
+.ocr-upload,
+.qr-upload-btn {
+  border-radius: 4px !important;
+  border-color: rgba(0, 229, 255, 0.4) !important;
+  background: rgba(0, 229, 255, 0.05) !important;
+}
+
+.ocr-upload:hover,
+.qr-upload-btn:hover {
+  border-color: #00f59b !important;
+  background: rgba(0, 245, 155, 0.1) !important;
+}
+
+/* High-Density Telemetry Metrics */
+.metric-value {
+  font-family: var(--font-mono) !important;
+  letter-spacing: -0.02em;
+}
+
+.mini-bar {
+  border-radius: 2px !important;
+  background: rgba(0, 229, 255, 0.1) !important;
+}
+
+.mini-bar-fill {
+  border-radius: 2px !important;
+}
+
+.fill-blue {
+  background: linear-gradient(90deg, #00e5ff, #00f59b) !important;
+}
+
+.fill-danger {
+  background: linear-gradient(90deg, #ff3366, #ff6b90) !important;
+}
+
+.fill-safe {
+  background: linear-gradient(90deg, #00f59b, #00e5ff) !important;
+}
+
+.message-preview-box,
+.indicator-card,
+.url-mini-card,
+.rec-item,
+.upi-detail-item,
+.phone-check-item,
+.helpline-card,
+.action-link-card {
+  border-radius: 4px !important;
+}
+
+.message-preview-box {
+  background: #02060a !important;
+  border: 1px solid rgba(0, 229, 255, 0.18) !important;
+}
+
+.simple-toggle-group,
+.simple-toggle-btn {
+  border-radius: 4px !important;
+  font-family: var(--font-mono);
+}
+
+.simple-toggle-btn.active {
+  background: rgba(0, 229, 255, 0.2) !important;
+  color: #00e5ff !important;
+  border: 1px solid rgba(0, 229, 255, 0.5);
+}
+
+.simple-bullets li {
+  border-radius: 4px !important;
+  border-color: rgba(0, 229, 255, 0.22) !important;
+}

@@ -57,19 +57,19 @@ export function Navbar({ activePage, onNavigate, backendStatus, historyCount }) 
             }`}
             title={
               backendStatus === 'online'
-                ? 'FastAPI ML backend connected'
+                ? 'FastAPI Threat Engine connected (port 8001)'
                 : backendStatus === 'offline'
-                ? 'Backend unreachable — start FastAPI on port 8000'
+                ? 'Backend unreachable — start FastAPI on port 8001'
                 : 'Checking backend status…'
             }
           >
             <span className="status-dot" />
             <span className="status-label">
               {backendStatus === 'online'
-                ? 'API Live'
+                ? 'SOC ONLINE'
                 : backendStatus === 'offline'
-                ? 'API Offline'
-                : 'Connecting'}
+                ? 'OFFLINE'
+                : 'SYNCING'}
             </span>
           </span>
 
