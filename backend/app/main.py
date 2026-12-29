@@ -9,9 +9,10 @@ from typing import Optional
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request, status
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
-from app.config import ALLOWED_ORIGINS
+from app.config import ALLOWED_ORIGINS, PROJECT_ROOT
 from app.core.security import (
     create_access_token,
     decode_access_token,
@@ -367,3 +368,22 @@ async def get_detection_stats(
             note="MongoDB is temporarily unavailable; statistics cannot be loaded right now.",
         )
     return StatsResponse(db_available=True, **stats)
+
+
+# Serve built React frontend (single-service Render deployment) when present
+FRONTEND_DIST_DIR = (PROJECT_ROOT / "frontend" / "dist").resolve()
+if FRONTEND_DIST_DIR.is_dir():
+    assets_dir = FRONTEND_DIST_DIR / "assets"
+    if assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(assets_dir)), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa(full_path: str):
+        requested = (FRONTEND_DIST_DIR / full_path).resolve()
+        if (
+            full_path
+            and str(requested).startswith(str(FRONTEND_DIST_DIR))
+            and requested.is_file()
+        ):
+            return FileResponse(requested)
+        return FileResponse(FRONTEND_DIST_DIR / "index.html")
