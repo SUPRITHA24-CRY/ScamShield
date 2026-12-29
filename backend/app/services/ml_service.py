@@ -6,6 +6,7 @@ from typing import Any, Dict, List, Optional
 
 from app.config import MODEL_PATH, PROJECT_ROOT
 from app.services.multilingual import analyze_categories_and_indicators, detect_language
+from app.services.real_world_threats import analyze_real_world_threats
 from app.services.url_analyzer import analyze_url, extract_urls, summarize_url_boost
 
 # Reuse exact preprocessing and explainability helpers from ml/src/
@@ -54,8 +55,10 @@ class MLService:
         url_results = [analyze_url(u) for u in raw_urls]
         url_boost, url_notes, url_warnings = summarize_url_boost(url_results)
         cat_info = analyze_categories_and_indicators(message)
+        rw_info = analyze_real_world_threats(message)
 
         warning_indicators: List[Dict[str, str]] = list(cat_info["warning_indicators"])
+        warning_indicators.extend(rw_info["warning_indicators"])
         warning_indicators.extend(url_warnings)
 
         # Case 1: Unsupported script/language — be completely honest!
@@ -146,6 +149,9 @@ class MLService:
                 "warning_indicators": warning_indicators,
                 "explanations": explanations,
                 "urls_detected": url_results,
+                "reality_checks": rw_info["reality_checks"],
+                "extracted_phones": rw_info["extracted_phones"],
+                "official_helplines": rw_info["official_helplines"],
                 "model_name": f"Multilingual Lexicon ({lang['label']}) + Offline URL Analyzer",
                 "safety_disclaimer": SCAM_DISCLAIMER if is_scam else SAFE_DISCLAIMER,
             }
@@ -156,12 +162,14 @@ class MLService:
         model_confidence = float(ml_result["confidence"])
         classification = ml_result["prediction"]
 
-        # Risk score comes directly from the trained ML scam probability (+ bounded offline URL check)
+        # Risk score comes directly from the trained ML scam probability (+ bounded offline URL & real-world threat checks)
         ml_risk = int(round(scam_probability * 100))
-        risk_score = int(min(100, ml_risk + url_boost))
+        risk_score = int(min(100, ml_risk + url_boost + rw_info["risk_boost"]))
 
-        # Elevate to Suspicious only if ML was borderline Safe and an embedded high-risk URL was found
-        if classification == "Safe" and url_boost >= 25 and risk_score >= 35:
+        # Elevate when embedded high-risk URL or strong real-world threat pattern (digital arrest / APK / fake helpline) fires
+        if classification == "Safe" and rw_info["risk_boost"] >= 32:
+            classification = "Scam"
+        elif classification == "Safe" and (url_boost >= 25 or rw_info["risk_boost"] >= 20) and risk_score >= 35:
             classification = "Suspicious"
 
         if risk_score >= 65:
@@ -171,8 +179,10 @@ class MLService:
         else:
             risk_level = "Low"
 
-        # Category comes from the trained 8-category ML model when flagged as Scam
-        primary_category = ml_result.get("primary_category", "None detected")
+        # Category comes from the trained 8-category ML model when flagged as Scam (or specific real-world threat override)
+        primary_category = rw_info["override_category"] or ml_result.get("primary_category", "None detected")
+        if classification != "Safe" and primary_category == "None detected" and rw_info["override_category"]:
+            primary_category = rw_info["override_category"]
         secondary_categories = ml_result.get("secondary_categories", [])
         category_probabilities = ml_result.get("category_probabilities", {})
 
@@ -186,6 +196,7 @@ class MLService:
                 merged_keywords.append(kw)
 
         explanations: List[str] = [ml_result["explanation"]]
+        explanations.extend(rw_info["explanations"])
         explanations.extend(url_notes)
 
         if classification == "Safe" and url_results:
@@ -217,9 +228,12 @@ class MLService:
                 "(Word+Char TF-IDF + Calibrated Linear SVM) and 8-Category Scam Classifier."
             ),
             "suspicious_keywords": merged_keywords,
-            "warning_indicators": warning_indicators if classification != "Safe" else url_warnings,
+            "warning_indicators": warning_indicators if classification != "Safe" else (rw_info["warning_indicators"] + url_warnings),
             "explanations": explanations,
             "urls_detected": url_results,
+            "reality_checks": rw_info["reality_checks"],
+            "extracted_phones": rw_info["extracted_phones"],
+            "official_helplines": rw_info["official_helplines"],
             "model_name": ml_result["model_name"] or self.model_name or "unknown",
             "safety_disclaimer": SCAM_DISCLAIMER if classification != "Safe" else SAFE_DISCLAIMER,
         }

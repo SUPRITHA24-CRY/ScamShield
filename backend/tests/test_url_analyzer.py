@@ -284,6 +284,34 @@ class URLAnalyzerTests(unittest.TestCase):
             self.assertTrue(warning["detail"])
             self.assertGreaterEqual(warning["risk_points"], 0)
 
+    def test_credential_obfuscation_explains_the_actual_hostname(self):
+        result = analyze_url("https://paypal.com@evil.example/login")
+
+        self.assertIn("at_symbol_obfuscation", result["indicators"])
+        warning = next(
+            item for item in result["warning_indicators"]
+            if item["code"] == "at_symbol_obfuscation"
+        )
+        self.assertIn("evil.example", warning["detail"])
+
+    def test_external_redirect_parameter_is_flagged_without_visiting_target(self):
+        result = analyze_url(
+            "https://example.com/continue?next=https%3A%2F%2Fevil.example%2Flogin"
+        )
+
+        self.assertIn("external_redirect_parameter", result["indicators"])
+        warning = next(
+            item for item in result["warning_indicators"]
+            if item["code"] == "external_redirect_parameter"
+        )
+        self.assertIn("evil.example", warning["detail"])
+        self.assertEqual(warning["risk_points"], 25)
+
+    def test_relative_redirect_parameter_is_not_flagged(self):
+        result = analyze_url("https://example.com/continue?next=%2Faccount")
+
+        self.assertNotIn("external_redirect_parameter", result["indicators"])
+
 
 if __name__ == "__main__":
     unittest.main()

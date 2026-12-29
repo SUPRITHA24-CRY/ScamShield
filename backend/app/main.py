@@ -24,6 +24,9 @@ from app.schemas import (
     AnalyzeRequest,
     AnalyzeResponse,
     AuthResponse,
+    FeedbackRequest,
+    FeedbackResponse,
+    FeedbackStatsResponse,
     HealthResponse,
     HistoryItem,
     HistoryResponse,
@@ -79,6 +82,7 @@ app = FastAPI(
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
+    allow_origin_regex=r"^chrome-extension://[a-z]{32}$|^moz-extension://[a-z0-9-]+$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -269,6 +273,38 @@ async def analyze_url_endpoint(
         latency_ms,
     )
     return URLAnalysisResponse(**result)
+
+
+@app.post("/feedback", response_model=FeedbackResponse, status_code=status.HTTP_201_CREATED, tags=["Feedback"])
+async def submit_feedback(
+    payload: FeedbackRequest,
+    user_id: Optional[str] = Depends(get_optional_user_id),
+) -> FeedbackResponse:
+    saved = await db_manager.save_feedback(
+        payload=payload.model_dump(exclude_none=True),
+        user_id=user_id,
+    )
+    logger.info(
+        "POST /feedback | predicted=%s | correction=%s | helpful=%s | saved=%s",
+        payload.predicted_classification,
+        payload.user_correction,
+        payload.helpful,
+        saved,
+    )
+    return FeedbackResponse(received=True, saved_to_db=saved)
+
+
+@app.get("/feedback/stats", response_model=FeedbackStatsResponse, tags=["Feedback"])
+async def get_feedback_stats(
+    user_id: Optional[str] = Depends(get_optional_user_id),
+) -> FeedbackStatsResponse:
+    stats = await db_manager.get_feedback_stats(user_id=user_id)
+    if stats is None:
+        return FeedbackStatsResponse(
+            db_available=False,
+            note="MongoDB is unavailable. Feedback totals cannot be loaded right now.",
+        )
+    return FeedbackStatsResponse(db_available=True, **stats)
 
 
 # --- Scan history & statistics (graceful fallback if MongoDB is offline) ---

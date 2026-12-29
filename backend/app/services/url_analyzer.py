@@ -8,7 +8,7 @@ import ipaddress
 import re
 from difflib import SequenceMatcher
 from typing import Dict, List, Optional, Tuple
-from urllib.parse import urlsplit
+from urllib.parse import parse_qsl, unquote, urlsplit
 
 import tldextract
 
@@ -328,8 +328,50 @@ def analyze_url(raw_url: str) -> Dict:
             "at_symbol_obfuscation",
             "@-symbol URL obfuscation",
             "high",
-            "Contains '@' in the authority section, a common trick to disguise the real domain.",
+            f"Contains user information before '@'; the actual hostname parsed by the browser is '{hostname}'.",
             40,
+        )
+
+    redirect_parameters = {
+        "continue", "dest", "destination", "goto", "next", "redirect",
+        "redirect_url", "return", "return_to", "target", "url",
+    }
+    external_redirect = None
+    for key, value in parse_qsl(parsed.query, keep_blank_values=False):
+        if key.lower() not in redirect_parameters:
+            continue
+        target = unquote(value).strip()
+        if not target:
+            continue
+        target_scheme = re.match(r"^([a-z][a-z0-9+.-]*):", target, re.IGNORECASE)
+        if target_scheme and target_scheme.group(1).lower() not in {"http", "https"}:
+            continue
+        if target.startswith("/") and not target.startswith("//"):
+            continue
+        try:
+            target_url = urlsplit(
+                target if re.match(r"^https?://", target, re.IGNORECASE)
+                else f"//{target.lstrip('/')}"
+            )
+            target_hostname = (target_url.hostname or "").lower().rstrip(".")
+        except ValueError:
+            continue
+        if (
+            target_hostname
+            and target_hostname != hostname
+            and ("." in target_hostname or _is_ip_host(target_hostname))
+        ):
+            external_redirect = (key, target_hostname)
+            break
+
+    if external_redirect:
+        parameter, target_hostname = external_redirect
+        add_flag(
+            "external_redirect_parameter",
+            "External redirect parameter",
+            "medium",
+            f"The '{parameter}' parameter contains a different destination host ('{target_hostname}'). This may be an open redirect; the destination was not visited.",
+            25,
         )
 
     # 3. IP address used as host

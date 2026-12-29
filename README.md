@@ -123,6 +123,8 @@ Interactive OpenAPI docs are served at `http://127.0.0.1:8000/docs`.
 | `DELETE` | `/history/{scan_id}` | Delete a single scan record |
 | `DELETE` | `/history` | Clear scan history for the current user/scope |
 | `GET` | `/stats` | Detection statistics (total, verdict counts, category & language breakdowns) |
+| `POST` | `/feedback` | Submit a verdict rating/correction (does not include analyzed message text) |
+| `GET` | `/feedback/stats` | Aggregate feedback totals without exposing individual feedback |
 | `POST` | `/auth/register` | Register account (minimal PII, `scrypt` hashed password) |
 | `POST` | `/auth/login` | Login and receive signed HMAC-SHA256 bearer token |
 
@@ -171,6 +173,18 @@ npm run dev
 ```
 Open **`http://localhost:5173`** in your browser. The **API Live** badge in the top-right navbar confirms the frontend is connected to FastAPI.
 
+### Run with Docker Compose
+
+Prerequisite: Docker Desktop with Docker Compose enabled.
+
+From the repository root:
+
+```powershell
+docker compose up --build
+```
+
+Open **`http://localhost:5173`**. The API docs are at **`http://localhost:8001/docs`**. MongoDB data is kept in a named Docker volume. Stop the services with `Ctrl+C` or `docker compose down`; the named data volume is preserved.
+
 ---
 
 ## 🧪 Running Automated QA Tests
@@ -202,7 +216,7 @@ $env:QA_BASE_URL = "http://127.0.0.1:8000"
 - Add modern Indian SMS/WhatsApp scam datasets (UPI, KYC, parcel, crypto) to expand ML recall beyond the 2012 UCI dataset.
 - Add an authenticated Account & Analytics dashboard tab powered by `/auth/*` and `/stats`.
 - Build a browser extension and Android SMS share-target wrapper for one-tap mobile scanning.
-- Add rate limiting (`slowapi`), refresh tokens, and Docker Compose (`frontend` + `backend` + `mongodb`) for one-command deployment.
+- Add rate limiting (`slowapi`) and refresh tokens.
 
 ---
 

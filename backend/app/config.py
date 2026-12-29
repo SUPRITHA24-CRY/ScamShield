@@ -41,3 +41,4 @@ MONGO_TIMEOUT_MS = int(os.getenv("MONGO_TIMEOUT_MS", "2500"))
 # Token signing secret (ephemeral fallback if unset for safe local dev)
 SECRET_KEY = os.getenv("SECRET_KEY") or secrets.token_urlsafe(32)
 TOKEN_TTL_SECONDS = int(os.getenv("TOKEN_TTL_SECONDS", "86400"))
+

@@ -1,10 +1,11 @@
 import React from 'react'
-import { Shield, Home, ScanSearch, History, Info, Menu, X } from 'lucide-react'
+import { Shield, Home, ScanSearch, History, Info, Menu, X, BarChart3 } from 'lucide-react'
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home', icon: Home },
   { id: 'analyze', label: 'Analyzer', icon: ScanSearch },
   { id: 'history', label: 'History', icon: History },
+  { id: 'admin', label: 'Analytics', icon: BarChart3 },
   { id: 'about', label: 'About', icon: Info },
 ]
 

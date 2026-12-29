@@ -3,6 +3,7 @@ import { Navbar } from './components/Navbar'
 import { HomePage } from './pages/HomePage'
 import { AnalyzePage } from './pages/AnalyzePage'
 import { AboutPage } from './pages/AboutPage'
+import { AdminPage } from './pages/AdminPage'
 import { HistoryPanel } from './components/HistoryPanel'
 import {
   checkHealth,
@@ -18,6 +19,32 @@ export default function App() {
   const [dbConnected, setDbConnected] = useState(false)
   const [history, setHistory] = useState(() => loadHistory())
   const [restoredResult, setRestoredResult] = useState(null)
+  const [sharedInput, setSharedInput] = useState(null)
+
+  useEffect(() => {
+    if (!window.location.pathname.startsWith('/share-target')) return
+
+    const params = new URLSearchParams(window.location.search)
+    const title = (params.get('title') || '').trim()
+    const text = (params.get('text') || '').trim()
+    const url = (params.get('url') || '').trim()
+    const combined = [title, text, url].filter(Boolean).join('\n').trim()
+
+    if (combined) {
+      const looksLikeUrl =
+        /^https?:\/\//i.test(url || combined) &&
+        (!text || text === url)
+      setSharedInput({
+        input: looksLikeUrl ? (url || combined) : combined,
+        mode: looksLikeUrl ? 'url' : 'message',
+        source: 'other',
+      })
+      setRestoredResult(null)
+      setActivePage('analyze')
+    }
+
+    window.history.replaceState({}, '', '/')
+  }, [])
 
   useEffect(() => {
     let mounted = true
@@ -149,9 +176,10 @@ export default function App() {
 
         {activePage === 'analyze' && (
           <AnalyzePage
-            key={restoredResult?.id || 'fresh'}
+            key={restoredResult?.id || sharedInput?.input || 'fresh'}
             onNewScan={handleNewScan}
             restoredResult={restoredResult}
+            sharedInput={sharedInput}
           />
         )}
 
@@ -173,6 +201,8 @@ export default function App() {
             />
           </div>
         )}
+
+        {activePage === 'admin' && <AdminPage history={history} />}
 
         {activePage === 'about' && <AboutPage />}
       </main>

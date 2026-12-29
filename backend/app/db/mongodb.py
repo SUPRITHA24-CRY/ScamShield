@@ -4,6 +4,7 @@ Collections:
 - users: Minimal account records (email, display_name, scrypt password_hash, timestamps).
 - scan_history: Redacted scan previews, SHA-256 hash, verdicts, scores, categories, timestamps.
 - detection_stats: Atomic counters for global and per-user detection statistics.
+- feedback: Verdict corrections without storing raw message or URL content.
 """
 
 import logging
@@ -75,6 +76,7 @@ class MongoDBManager:
             await self.db["users"].create_index("email", unique=True)
             await self.db["scan_history"].create_index([("user_id", 1), ("created_at", -1)])
             await self.db["scan_history"].create_index([("created_at", -1)])
+            await self.db["feedback"].create_index([("created_at", -1)])
             self.connected = True
             self._last_failed_at = 0.0
             logger.info("Connected to MongoDB database: %s", MONGO_DB_NAME)
@@ -121,6 +123,88 @@ class MongoDBManager:
     @property
     def detection_stats(self):
         return self.db["detection_stats"] if self.db is not None else None
+
+    @property
+    def feedback(self):
+        return self.db["feedback"] if self.db is not None else None
+
+    async def save_feedback(
+        self,
+        payload: Dict[str, Any],
+        user_id: Optional[str] = None,
+    ) -> bool:
+        if not await self.ping():
+            return False
+
+        try:
+            await self.feedback.insert_one({
+                **payload,
+                "user_id": user_id,
+                "created_at": _utc_now(),
+            })
+            return True
+        except Exception as exc:
+            logger.warning("Failed to persist feedback in MongoDB: %s", type(exc).__name__)
+            self.connected = False
+            return False
+
+    async def get_feedback_stats(
+        self,
+        user_id: Optional[str] = None,
+    ) -> Optional[Dict[str, int]]:
+        if not await self.ping():
+            return None
+
+        query: Dict[str, Any] = {"user_id": user_id} if user_id else {"user_id": None}
+        try:
+            rows = await self.feedback.aggregate([
+                {"$match": query},
+                {"$group": {
+                    "_id": None,
+                    "total_feedback": {"$sum": 1},
+                    "helpful_count": {"$sum": {"$cond": ["$helpful", 1, 0]}},
+                    "correction_count": {"$sum": {"$cond": ["$helpful", 0, 1]}},
+                    "corrected_to_scam": {
+                        "$sum": {"$cond": [
+                            {"$and": [
+                                {"$eq": ["$helpful", False]},
+                                {"$eq": ["$user_correction", "scam"]},
+                            ]},
+                            1,
+                            0,
+                        ]}
+                    },
+                    "corrected_to_safe": {
+                        "$sum": {"$cond": [
+                            {"$and": [
+                                {"$eq": ["$helpful", False]},
+                                {"$eq": ["$user_correction", "safe"]},
+                            ]},
+                            1,
+                            0,
+                        ]}
+                    },
+                }},
+            ]).to_list(length=1)
+            if not rows:
+                return {
+                    "total_feedback": 0,
+                    "helpful_count": 0,
+                    "correction_count": 0,
+                    "corrected_to_scam": 0,
+                    "corrected_to_safe": 0,
+                }
+            return {key: int(rows[0].get(key, 0)) for key in (
+                "total_feedback",
+                "helpful_count",
+                "correction_count",
+                "corrected_to_scam",
+                "corrected_to_safe",
+            )}
+        except Exception as exc:
+            logger.warning("Failed to fetch feedback statistics: %s", type(exc).__name__)
+            self.connected = False
+            return None
 
     async def save_scan(
         self,

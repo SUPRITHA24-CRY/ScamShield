@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'scamshield_recent_scans_v1'
+const FEEDBACK_STORAGE_KEY = 'scamshield_pending_feedback_v1'
 const MAX_HISTORY_ITEMS = 25
 
 /**
@@ -9,6 +10,17 @@ function makeSafePreview(text, maxLen = 110) {
   if (!text) return ''
   const redacted = text.replace(/\b\d{4,}\b/g, '[NUM]')
   return redacted.length > maxLen ? `${redacted.slice(0, maxLen)}…` : redacted
+}
+
+export function loadFeedbackHistory() {
+  try {
+    const raw = localStorage.getItem(FEEDBACK_STORAGE_KEY)
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed : []
+  } catch {
+    return []
+  }
 }
 
 export function loadHistory() {
@@ -58,6 +70,20 @@ export function saveScanToHistory(input, result, type = 'message', source = 'oth
     // Ignore storage quota errors gracefully
   }
   return next
+}
+
+export function saveFeedbackLocally(feedback) {
+  try {
+    const existing = loadFeedbackHistory()
+    const next = [
+      { ...feedback, created_at: new Date().toISOString() },
+      ...existing,
+    ].slice(0, 100)
+    localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(next))
+    return true
+  } catch {
+    return false
+  }
 }
 
 export function clearHistory() {

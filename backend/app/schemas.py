@@ -127,6 +127,9 @@ class AnalyzeResponse(BaseModel):
     warning_indicators: List[WarningIndicator] = Field(default_factory=list)
     explanations: List[str]
     urls_detected: List[URLAnalysisResponse]
+    reality_checks: List[dict] = Field(default_factory=list)
+    extracted_phones: List[dict] = Field(default_factory=list)
+    official_helplines: List[dict] = Field(default_factory=list)
     model_name: str
     safety_disclaimer: str
 
@@ -205,3 +208,39 @@ class StatsResponse(BaseModel):
     by_language: dict = Field(default_factory=dict)
     updated_at: Optional[str] = None
     note: Optional[str] = None
+
+
+class FeedbackStatsResponse(BaseModel):
+    db_available: bool
+    total_feedback: int = 0
+    helpful_count: int = 0
+    correction_count: int = 0
+    corrected_to_scam: int = 0
+    corrected_to_safe: int = 0
+    note: Optional[str] = None
+
+
+class FeedbackRequest(BaseModel):
+    scan_id: Optional[str] = Field(default=None, max_length=64)
+    scan_type: str = Field(default="message", max_length=20)
+    predicted_classification: str = Field(..., min_length=1, max_length=50)
+    user_correction: str = Field(..., min_length=1, max_length=20)
+    helpful: bool
+    risk_score: int = Field(..., ge=0, le=100)
+    primary_category: Optional[str] = Field(default=None, max_length=80)
+    detected_language: Optional[str] = Field(default=None, max_length=20)
+
+    @field_validator("scan_type")
+    @classmethod
+    def normalize_scan_type(cls, value: str) -> str:
+        return value if value in {"message", "url"} else "other"
+
+    @field_validator("user_correction")
+    @classmethod
+    def normalize_correction(cls, value: str) -> str:
+        normalized = value.strip().lower()
+        return normalized if normalized in {"scam", "safe", "unsure"} else "unsure"
+
+class FeedbackResponse(BaseModel):
+    received: bool = True
+    saved_to_db: bool = False

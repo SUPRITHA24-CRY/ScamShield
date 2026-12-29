@@ -79,4 +79,15 @@ export function fetchStats() {
   return request('/stats', { method: 'GET' })
 }
 
+export function submitFeedback(feedback) {
+  return request('/feedback', {
+    method: 'POST',
+    body: JSON.stringify(feedback),
+  })
+}
+
+export function fetchFeedbackStats() {
+  return request('/feedback/stats', { method: 'GET' })
+}
+
 export { API_BASE_URL }

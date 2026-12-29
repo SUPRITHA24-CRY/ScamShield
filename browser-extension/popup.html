@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ScamShield AI</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="shield">S</div>
+        <div>
+          <h1>ScamShield AI</h1>
+          <p id="status">Connecting...</p>
+        </div>
+      </header>
+
+      <label for="input">Message or URL</label>
+      <textarea id="input" rows="5" placeholder="Paste or right-click selected suspicious text"></textarea>
+
+      <div class="actions">
+        <button id="analyze-message" type="button">Analyze text</button>
+        <button id="analyze-url" type="button" class="secondary">Analyze URL</button>
+      </div>
+
+      <section id="result" aria-live="polite"></section>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "manifest_version": 3,
+  "name": "ScamShield AI",
+  "description": "Analyze suspicious messages and URLs with ScamShield AI.",
+  "version": "1.0.0",
+  "permissions": [
+    "contextMenus",
+    "storage"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8001/*"
+  ],
+  "action": {
+    "default_title": "Analyze with ScamShield",
+    "default_popup": "popup.html"
+  },
+  "background": {
+    "service_worker": "background.js"
+  }
+}
